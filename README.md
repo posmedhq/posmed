@@ -37,7 +37,7 @@ Kebanyakan penjadwal media sosial meminjamkan app dan kuota milik mereka. Kalau 
 - **Validasi per platform** sebelum dijadwalkan: durasi, ukuran, caption, dan aturan khusus seperti panel TikTok. Batasan tiap platform dirangkum di [docs/batasan-platform.md](docs/batasan-platform.md).
 - **Upload besar** sampai 5 GB lewat multipart, dengan cover custom.
 - **Notifikasi** Telegram dan email saat video tayang atau gagal.
-- **REST API, CLI ([`@posmed/cli`](packages/cli)), webhook keluar, dan feed iCal** untuk otomasi.
+- **REST API, CLI ([`posmed` di npm](packages/cli)), server MCP (`/mcp`), webhook keluar, dan feed iCal** untuk otomasi.
 - **Tim** dengan peran Pemilik dan Editor, undangan lewat link, 2FA (TOTP), sesi yang bisa dicabut, dan Cloudflare Turnstile opsional.
 - **Penyimpanan** S3 (Cloudflare R2, AWS S3, Backblaze B2, MinIO) atau disk server.
 - **Dua bahasa** (Indonesia dan Inggris) dan mode gelap.
