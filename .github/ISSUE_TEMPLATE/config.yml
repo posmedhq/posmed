@@ -1,0 +1,12 @@
+# Issues are for errors only. Questions and ideas go to Discussions, security reports go through SECURITY.md.
+blank_issues_enabled: false
+contact_links:
+  - name: Pertanyaan atau bantuan pasang
+    url: https://github.com/posmedhq/posmed/discussions/categories/q-a
+    about: Tanya cara pakai, cara pasang, atau minta bantuan di Discussions.
+  - name: Usulan fitur
+    url: https://github.com/posmedhq/posmed/discussions/categories/ideas
+    about: Ceritakan masalah yang ingin diselesaikan di Discussions.
+  - name: Celah keamanan
+    url: https://github.com/posmedhq/posmed/blob/main/SECURITY.md
+    about: Jangan lewat issue publik, ikuti SECURITY.md.

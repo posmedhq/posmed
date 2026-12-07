@@ -1,0 +1,117 @@
+name: CI
+
+# CI hanya jalan saat merge ke devel atau main, supaya kuota menit Actions hemat. PR tidak dicek otomatis.
+# Untuk mengecek branch lain sebelum merge, jalankan manual dari tab Actions › CI › Run workflow.
+# Perubahan yang hanya menyentuh dokumen tidak menjalankan CI.
+on:
+  push:
+    branches: [devel, main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Ikut build cloud tiruan
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    # Job yang macet berhenti di sini, bukan di batas bawaan GitHub 6 jam yang menghabiskan kuota menit.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # Saat merge (push) keempat varian jalan. Saat dijalankan manual cukup varian CE, kecuali dipilih semua.
+      matrix:
+        include: ${{ fromJSON((github.event_name == 'push' || inputs.cloud) && '[{"name":"CE Docker","preset":"node-server","edition":"ce","smoke":true,"e2e":true},{"name":"CE Workers","preset":"cloudflare_module","edition":"ce"},{"name":"cloud tiruan, Workers","preset":"cloudflare_module","edition":"cloud","layer":"./test/fixtures/cloud-layer"},{"name":"cloud tiruan, Node","preset":"node-server","edition":"cloud","layer":"./test/fixtures/cloud-layer","smoke":true}]' || '[{"name":"CE Docker","preset":"node-server","edition":"ce","smoke":true,"e2e":true},{"name":"CE Workers","preset":"cloudflare_module","edition":"ce"}]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm exec nuxt build
+        env:
+          NITRO_PRESET: ${{ matrix.preset }}
+          POSMED_EDITION: ${{ matrix.edition }}
+          POSMED_CLOUD_LAYER: ${{ matrix.layer }}
+      - name: Cek isi build sesuai edisi
+        run: node scripts/check-edition-build.mjs ${{ matrix.edition }}
+      - name: Smoke test
+        if: matrix.smoke
+        run: node scripts/smoke.mjs ${{ matrix.edition }}
+      - name: Pasang Chromium untuk uji e2e
+        if: matrix.e2e
+        timeout-minutes: 5
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Uji e2e alur auth
+        if: matrix.e2e
+        timeout-minutes: 5
+        run: mkdir -p .data && pnpm test:e2e
+      - name: Simpan laporan e2e kalau gagal
+        if: failure() && matrix.e2e
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  docker:
+    name: Image Docker
+    # Hanya saat merge, karena build image paling lama di antara semua job.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: posmed:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Jalankan dan cek setup, rahasia otomatis, dan reset password
+        run: |
+          docker run -d --name posmed -p 3000:3000 posmed:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:3000/api/health | grep -q '"database":"ok"'
+          docker exec posmed test -f /data/.posmed-secrets
+          curl -sf -X POST http://127.0.0.1:3000/api/setup -H 'content-type: application/json' -d '{"name":"CI","email":"ci@contoh.id","password":"kopi susu pagi"}'
+          docker exec -e POSMED_NEW_PASSWORD='teh manis sore hari' posmed reset-password ci@contoh.id
+          curl -sf -X POST http://127.0.0.1:3000/api/auth/login -H 'content-type: application/json' -d '{"email":"ci@contoh.id","password":"teh manis sore hari"}'
+      - name: Log container kalau gagal
+        if: failure()
+        run: docker logs posmed
+

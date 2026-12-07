@@ -1,0 +1,22 @@
+# Hanya source yang dibutuhkan build. Data lokal, hasil build, dan rahasia tidak ikut ke image.
+.git
+.data
+.output
+.nuxt
+.wrangler
+node_modules
+**/node_modules
+packages/cli/dist
+test-results
+playwright-report
+graphify-out
+spikes
+docs
+e2e
+test
+.env
+.env.*
+!.env.example
+.dev.vars
+wrangler.deploy.toml
+*.log

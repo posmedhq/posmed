@@ -1,0 +1,38 @@
+name: Laporan error
+description: Sesuatu yang seharusnya jalan tapi tidak.
+labels: [bug]
+body:
+  - type: textarea
+    id: apa
+    attributes:
+      label: Apa yang terjadi
+      description: Yang kamu lakukan, yang kamu harapkan, dan yang terjadi.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk memunculkannya
+      placeholder: "1. Buka …\n2. Klik …\n3. Muncul …"
+    validations:
+      required: true
+  - type: input
+    id: versi
+    attributes:
+      label: Versi Posmed
+      description: Terlihat di Status sistem.
+    validations:
+      required: true
+  - type: dropdown
+    id: pasang
+    attributes:
+      label: Cara memasang
+      options: [Docker, Cloudflare Workers, Posmed Cloud, Lainnya]
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail error
+      description: Kalau soal postingan gagal, tempel teks dari tombol Salin detail di detail video.
+      render: text

@@ -1,0 +1,36 @@
+# Konfigurasi CE di Cloudflare Workers. Build dulu dengan `pnpm build:workers`.
+# database_id di bawah hanya contoh untuk pengembangan lokal. Saat deploy ke akun sendiri,
+# ganti dengan ID dari `wrangler d1 create posmed`.
+name = "posmed"
+main = ".output/server/index.mjs"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cron tiap menit untuk runScheduler(), sama dengan scheduledTasks di nuxt.config.
+[triggers]
+crons = ["* * * * *"]
+
+# Worker logs in the Cloudflare dashboard (Observability). Set here so a deploy doesn't switch them off again.
+[observability]
+enabled = true
+
+[assets]
+directory = ".output/public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "posmed"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "server/db/migrations"
+migrations_table = "__migrations_core"
+
+# Rahasia tidak ditulis di sini. Isi lewat `npx wrangler secret put <NAMA>`:
+#   PASSWORD_PEPPER        wajib, lihat .env.example
+#   ENCRYPTION_KEY         wajib, lihat .env.example
+#   TURNSTILE_SECRET_KEY   opsional, bersama TURNSTILE_SITE_KEY di [vars]
+#   POSMED_EMAIL_API_KEY   opsional, bersama POSMED_EMAIL_PROVIDER dan POSMED_EMAIL_FROM di [vars]
+# [vars]
+# POSMED_PUBLIC_URL = "https://posmed.contoh.id"
+# TURNSTILE_SITE_KEY = "0x..."
+# POSMED_EMAIL_PROVIDER = "resend"
+# POSMED_EMAIL_FROM = "Posmed <noreply@posmed.contoh.id>"

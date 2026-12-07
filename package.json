@@ -1,0 +1,83 @@
+{
+  "name": "posmed-app",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.10.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "NITRO_PRESET=cloudflare_module nuxt build",
+    "deploy": "CI=1 wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "build:node": "NITRO_PRESET=node-server nuxt build",
+    "build:workers": "NITRO_PRESET=cloudflare_module nuxt build",
+    "deploy:workers": "node scripts/deploy-workers.mjs",
+    "build:cloud-fixture": "POSMED_EDITION=cloud POSMED_CLOUD_LAYER=./test/fixtures/cloud-layer NITRO_PRESET=cloudflare_module nuxt build",
+    "check:edition": "node scripts/check-edition-build.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:d1:local": "wrangler d1 migrations apply DB --local",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint . && node scripts/license-headers.mjs --check",
+    "typecheck": "nuxt typecheck && tsc -p packages/cli",
+    "test": "vitest run",
+    "reset-password": "node scripts/reset-password.mjs",
+    "test:e2e": "playwright test"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "esbuild",
+      "workerd"
+    ],
+    "overrides": {
+      "undici@>=7.0.0 <7.30.1": "7.30.1"
+    }
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@nuxt/icon": "2.6.2",
+    "@nuxtjs/color-mode": "4.1.0",
+    "@nuxtjs/i18n": "10.6.0",
+    "@scalar/api-reference": "1.77.0",
+    "@tailwindcss/vite": "4.3.4",
+    "aws4fetch": "1.0.20",
+    "drizzle-orm": "0.45.4",
+    "nuxt": "4.6.3",
+    "otpauth": "9.5.2",
+    "tailwindcss": "4.3.4",
+    "uqr": "0.1.3",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "1.2.151",
+    "@iconify-json/simple-icons": "1.2.101",
+    "@intlify/message-compiler": "11.4.18",
+    "@nuxt/eslint": "1.17.0",
+    "@playwright/test": "1.64.1",
+    "@scalar/openapi-parser": "0.29.20",
+    "@types/node": "24.19.2",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.27.7",
+    "eslint": "10.13.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5",
+    "vue-tsc": "3.3.14",
+    "wrangler": "4.151.3"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Database D1 untuk akun, jadwal, dan pengaturan Posmed. Dibuat otomatis."
+      },
+      "PASSWORD_PEPPER": {
+        "description": "Rahasia acak untuk hash password, 32 byte base64. Buat dengan `openssl rand -base64 32`. Jangan diubah setelah ada akun, semua password jadi tidak cocok."
+      },
+      "ENCRYPTION_KEY": {
+        "description": "Kunci enkripsi rahasia di database (token akun sosmed, secret 2FA), 32 byte base64. Buat dengan `openssl rand -base64 32`, harus beda dari PASSWORD_PEPPER. Jangan diubah setelah ada data."
+      }
+    }
+  }
+}

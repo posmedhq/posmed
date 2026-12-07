@@ -1,0 +1,22 @@
+Posmed
+Copyright (c) 2026 Akhul Syaifudin <akhul.syaifudin@gmail.com>
+
+Posmed Community Edition is licensed under the GNU Affero General Public License, version 3 or any later
+version (AGPL-3.0-or-later). The full text is in the LICENSE file.
+
+Additional terms under section 7 of the AGPL
+--------------------------------------------
+
+As allowed by section 7(b) of the AGPL, the following attribution must be preserved in all copies and
+modified versions of Posmed that show a user interface:
+
+  The text "Dibuat dengan Posmed" (in English "Made with Posmed") with a link to the Posmed project, shown
+  in the footer of the application as in the original version. It may be translated, but it must stay
+  visible on every page that shows the footer in the original version.
+
+As allowed by section 7(e) of the AGPL, this license does not grant any right to use the name "Posmed", the
+Posmed logo, or other Posmed trademarks, except as described in TRADEMARK.md. A modified version that is
+distributed or offered to others as a service must use its own name and logo.
+
+Removing the attribution or using your own name and logo without these obligations requires a separate
+commercial license from the copyright holder. Contact: akhul.syaifudin@gmail.com

@@ -1,0 +1,1 @@
+ALTER TABLE `workspaces` ADD `history_hidden_before` integer;

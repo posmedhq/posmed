@@ -1,0 +1,30 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Nuxt
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+dist/
+.wrangler/
+
+# Spike
+spikes/*/client_secret.json
+spikes/*/tokens.json
+spikes/*/.token*.json
+spikes/youtube/sample.mp4
+spikes/youtube/cover.jpg
+spikes/meta/cover-beda.jpg
+
+# Playwright
+test-results/
+playwright-report/
+
+# Konfigurasi deploy yang dibuat scripts/deploy-workers.mjs
+wrangler.deploy.toml
+wrangler.cloud-migrations.toml
+app/assets/css/sources.generated.css

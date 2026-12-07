@@ -1,0 +1,1 @@
+ALTER TABLE `user_mfa` ADD `last_totp_step` integer;

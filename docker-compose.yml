@@ -1,0 +1,37 @@
+# Posmed CE dengan Docker Compose.
+#
+#   docker compose up -d
+#
+# Lalu buka http://localhost:3000 dan buat akun pemilik. Semua data (database, file unggahan, dan rahasia
+# PASSWORD_PEPPER serta ENCRYPTION_KEY yang dibuat otomatis saat pertama jalan) ada di volume posmed-data.
+# Backup volume itu. Tanpa file rahasianya, password dan token akun sosmed tidak bisa dibaca lagi.
+#
+# Untuk dipakai dari internet, pasang di belakang reverse proxy HTTPS (Caddy, Nginx, Cloudflare Tunnel), lalu isi
+# POSMED_PUBLIC_URL dan POSMED_TRUST_PROXY di bawah. Instagram dan Facebook butuh alamat HTTPS publik.
+services:
+  posmed:
+    image: ghcr.io/posmedhq/posmed:${POSMED_VERSION:-latest}
+    # Tanpa image dari registry, `docker compose up -d --build` membangun dari source di folder ini.
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${POSMED_PORT:-3000}:3000"
+    volumes:
+      - posmed-data:/data
+    environment:
+      # Alamat publik, misalnya https://posmed.contoh.id. Dipakai untuk link undangan, email, dan redirect OAuth.
+      POSMED_PUBLIC_URL: ${POSMED_PUBLIC_URL:-}
+      # Isi 1 kalau di belakang reverse proxy, supaya IP pengguna untuk rate limit dibaca dari X-Forwarded-For.
+      POSMED_TRUST_PROXY: ${POSMED_TRUST_PROXY:-}
+      # Opsional: email untuk lupa password dan undangan. Lihat .env.example untuk daftar provider.
+      POSMED_EMAIL_PROVIDER: ${POSMED_EMAIL_PROVIDER:-}
+      POSMED_EMAIL_API_KEY: ${POSMED_EMAIL_API_KEY:-}
+      POSMED_EMAIL_FROM: ${POSMED_EMAIL_FROM:-}
+      # Isi 1 kalau penyimpanan memakai MinIO di jaringan Docker yang sama, misalnya http://minio:9000.
+      POSMED_STORAGE_ALLOW_PRIVATE: ${POSMED_STORAGE_ALLOW_PRIVATE:-}
+      # Opsional: rahasia sendiri. Kalau kosong, dibuat otomatis dan disimpan di /data/.posmed-secrets.
+      PASSWORD_PEPPER: ${PASSWORD_PEPPER:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+
+volumes:
+  posmed-data:

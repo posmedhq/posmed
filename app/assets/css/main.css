@@ -1,0 +1,237 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (c) 2026 Akhul Syaifudin <akhul.syaifudin@gmail.com>
+ */
+
+@import "tailwindcss";
+/* Extra Tailwind sources, the cloud layer when building the cloud edition. Written by nuxt.config.ts. */
+@import "./sources.generated.css";
+
+/*
+ * Official Inter 4.1 from rsms/inter, subset to Latin with all OpenType features.
+ * Fontsource and Google Fonts strip features like cv11, ss01, and ss02, so we don't use them.
+ * The files live in public/fonts so the URL is stable and can be preloaded in nuxt.config, which keeps text
+ * from swapping fonts (flashing) on page load.
+ */
+@font-face {
+  font-family: "InterVariable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/InterVariable-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "InterVariable";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/InterVariable-Italic-latin.woff2") format("woff2");
+}
+
+/* Dark theme is toggled by the data-theme attribute on <html>, set by @nuxtjs/color-mode. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens. Light values on :root, dark values on [data-theme="dark"].
+ * The fb and th (Threads) tokens aren't in the mockup yet and were added here, they need a review.
+ */
+:root {
+  --bg: #f3f7f6;
+  --surface: #ffffff;
+  --fg: #122421;
+  --muted: #587068;
+  --line: #dbe6e2;
+  --line2: #e8f0ed;
+  --box: #e4edea;
+  --panel: #0b2a26;
+  --panel2: #0f5f55;
+  --panel-fg: #ecf7f4;
+  --panel-muted: #9cc4ba;
+  --panel-hover: rgba(255, 255, 255, .1);
+  /* Brand teal since 11 Nov 2026. The old #0f8f7e only reached 4.0:1 with white text, this one is 5.2:1. */
+  --accent: #0b7a6b;
+  --accent-fg: #ffffff;
+  --accent-soft: #e1f3ef;
+  --yt: #e11d48;
+  --yt-bg: #ffe9ee;
+  --ig: #c026d3;
+  --ig-bg: #fbe8ff;
+  --tt: #111111;
+  --tt-bg: #ebebeb;
+  --fb: #1877f2;
+  --fb-bg: #e7f0fe;
+  --th: #1f2937;
+  --th-bg: #eceff2;
+  --ok: #2f8a3c;
+  --ok-bg: #e9f6e6;
+  --warn: #b45309;
+  --warn-bg: #fff4e0;
+  --warn-line: #f5cf8a;
+  --bad: #be123c;
+  --bad-bg: #ffeaf0;
+  /* Dark blocks, e.g. the phone preview frame and video background. From the Posmed Brand design system. */
+  --ink: #0b2a26;
+  --shadow: 0 1px 2px rgba(11, 42, 38, .06), 0 6px 18px rgba(11, 42, 38, .07);
+  --overlay: rgba(7, 20, 15, .45);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1214;
+  --surface: #171b1e;
+  --fg: #e7ebed;
+  --muted: #9aa5ac;
+  --line: #2a3136;
+  --line2: #21272b;
+  --box: #21272b;
+  --panel: #0b0e10;
+  --panel2: #0f4a40;
+  --panel-fg: #e7ebed;
+  --panel-muted: #9aa5ac;
+  --panel-hover: rgba(255, 255, 255, .08);
+  --accent: #4fd1b8;
+  --accent-fg: #06221c;
+  --accent-soft: #123630;
+  --yt: #fb7185;
+  --yt-bg: #3a1a24;
+  --ig: #e879f9;
+  --ig-bg: #3a1a3f;
+  --tt: #f5f5f5;
+  --tt-bg: #2a2a2a;
+  --fb: #6ea8fe;
+  --fb-bg: #16294a;
+  --th: #e5e7eb;
+  --th-bg: #262b31;
+  --ok: #4ade80;
+  --ok-bg: #13291b;
+  --warn: #f0b35a;
+  --warn-bg: #33260f;
+  --warn-line: #5a4720;
+  --bad: #fb7185;
+  --bad-bg: #3a1a24;
+  --ink: #07140f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --overlay: rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* Tokens mapped to Tailwind, so classes like bg-surface and text-muted follow the theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-box: var(--box);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-panel-fg: var(--panel-fg);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-hover: var(--panel-hover);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-yt: var(--yt);
+  --color-yt-bg: var(--yt-bg);
+  --color-ig: var(--ig);
+  --color-ig-bg: var(--ig-bg);
+  --color-tt: var(--tt);
+  --color-tt-bg: var(--tt-bg);
+  --color-fb: var(--fb);
+  --color-fb-bg: var(--fb-bg);
+  --color-th: var(--th);
+  --color-th-bg: var(--th-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-ink: var(--ink);
+  --color-overlay: var(--overlay);
+  --shadow-card: var(--shadow);
+  --font-sans: "InterVariable", system-ui, sans-serif;
+  --radius-control: 8px;
+  --radius-card: 14px;
+}
+
+/* Login illustration animations. Used through motion-safe:, so they don't run when the user prefers reduced motion. */
+@theme {
+  --animate-dash-flow: dash-flow 0.9s linear infinite;
+  --animate-upload: upload 3.6s ease-in-out infinite;
+
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+
+  @keyframes upload {
+    0% {
+      width: 18%;
+    }
+    70%,
+    100% {
+      width: 86%;
+    }
+  }
+}
+
+@layer base {
+  /* Tailwind 4 resets the button cursor to the browser default. Everything clickable gets the pointer,
+     disabled things get not-allowed. Links already get the pointer from the browser. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  html {
+    background: var(--bg);
+  }
+
+  body {
+    @apply bg-bg text-fg antialiased;
+    font: 14px/1.5 var(--font-sans);
+    /* cv11 and ss01 for all text, same as the mockup. */
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1 {
+    @apply text-[22px] font-bold text-balance;
+  }
+
+  h2 {
+    @apply text-[17px] font-bold text-balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Technical text like numbers, times, and IDs uses ss02 and tabular figures. */
+@utility tech {
+  font-feature-settings: "cv11", "ss02", "tnum";
+}

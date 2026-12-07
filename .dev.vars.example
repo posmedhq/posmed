@@ -1,0 +1,4 @@
+# Rahasia wajib untuk Posmed di Cloudflare Workers. Tombol Deploy to Cloudflare meminta keduanya saat memasang.
+# Buat masing-masing dengan: openssl rand -base64 32
+PASSWORD_PEPPER=
+ENCRYPTION_KEY=

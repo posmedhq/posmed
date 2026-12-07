@@ -1,0 +1,30 @@
+{
+  "name": "posmed",
+  "version": "0.1.1",
+  "description": "Command line client for Posmed: upload and schedule short videos and photo posts from scripts and CI.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Akhul Syaifudin <akhul.syaifudin@gmail.com>",
+  "homepage": "https://posmed.id/docs/api",
+  "type": "module",
+  "bin": {
+    "posmed": "dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "citty": "0.2.2",
+    "ofetch": "1.5.1"
+  },
+  "devDependencies": {
+    "tsup": "8.5.1"
+  }
+}
